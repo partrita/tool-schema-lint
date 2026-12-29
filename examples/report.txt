@@ -1,0 +1,202 @@
+tool-schema-lint 0.1.0 · examples/vulnerable_tools.json
+dialect: mcp+openai · 8 tool(s) · 1 file(s)
+
+Summary: 40 violation(s) — 11 high, 19 medium, 10 low · fail-on: high → FAIL
+
+  TSL101 tool-name-missing                    high   x1
+  TSL103 tool-description-missing             high   x1
+  TSL104 tool-description-vague               high   x1
+  TSL105 tool-description-placeholder         high   x1
+  TSL109 tool-schema-not-object               high   x1
+  TSL202 type-invalid                         high   x1
+  TSL208 enum-empty                           high   x1
+  TSL211 required-unknown                     high   x2
+  TSL219 pattern-invalid                      high   x1
+  TSL220 ref-unresolved                       high   x1
+  TSL102 tool-name-invalid                    medium x1
+  TSL106 tool-description-verbose             medium x1
+  TSL110 tool-token-budget                    medium x1
+  TSL201 type-missing                         medium x1
+  TSL203 property-description-missing         medium x3
+  TSL204 property-description-vague           medium x2
+  TSL206 property-description-verbose         medium x1
+  TSL207 enum-duplicate                       medium x2
+  TSL209 enum-type-mismatch                   medium x1
+  TSL213 additional-properties-unset          medium x4
+  TSL214 nesting-depth                        medium x1
+  TSL215 array-items-missing                  medium x1
+  TSL107 tool-description-no-usage-guidance   low    x3
+  TSL210 enum-large                           low    x1
+  TSL212 required-duplicate                   low    x1
+  TSL216 default-type-mismatch                low    x2
+  TSL217 property-name-invalid                low    x1
+  TSL218 constraint-bounds-conflict           low    x1
+  TSL221 empty-schema                         low    x1
+
+-- tool "lookup_customer" · tools[0] · 9 violation(s) (1 high, 6 medium, 2 low)
+  [high  ] TSL211 required-unknown · tools[0].inputSchema.required
+           required lists 1 name(s) that are not defined in properties: "org_id"
+           evidence: ["customer_email","org_id","customer_email"]
+           fix: Add the missing property under 'properties', or remove the name from 'required'.
+  [medium] TSL204 property-description-vague · tools[0].inputSchema.properties.limit.description
+           property description is vague (only 1 word(s)): "Max"
+           evidence: Max
+           fix: State the meaning, unit/format and an example (e.g. 'Maximum number of orders to return (1-100, default 20)').
+  [medium] TSL203 property-description-missing · tools[0].inputSchema.properties.include_orders.description
+           property "include_orders" has no description — the model has to guess what to pass
+           fix: Add a one-line description with format and an example value for the property.
+  [medium] TSL201 type-missing · tools[0].inputSchema.properties.filters.properties.status
+           schema has no "type" (enum without a type is ambiguous) — the model cannot tell what value shape is expected
+           evidence: {"description":"Order status filter, for example active or inactive.","enum":["active","inactive","active","pending"]}
+           fix: Add `"type"` ("string", "integer", "boolean", "object", "array"...) to the node.
+  [medium] TSL207 enum-duplicate · tools[0].inputSchema.properties.filters.properties.status.enum
+           enum lists 1 value(s) more than once: "active" x2
+           evidence: ["active","inactive","active","pending"]
+           fix: Remove duplicate enum entries.
+  [medium] TSL213 additional-properties-unset · tools[0].inputSchema.properties.filters
+           object schema does not set "additionalProperties": false — the model may send arbitrary keys
+           fix: Add `"additionalProperties": false` (or a schema for the values) to the object.
+  [medium] TSL213 additional-properties-unset · tools[0].inputSchema
+           object schema does not set "additionalProperties": false — the model may send arbitrary keys
+           fix: Add `"additionalProperties": false` (or a schema for the values) to the object.
+  [low   ] TSL216 default-type-mismatch · tools[0].inputSchema.properties.limit.default
+           default "ten" (string) does not match "type": "integer"
+           evidence: "ten"
+           fix: Make 'default' match the type, or fix the type to match the default.
+  [low   ] TSL212 required-duplicate · tools[0].inputSchema.required
+           required lists customer_email more than once
+           evidence: ["customer_email","org_id","customer_email"]
+           fix: Deduplicate the 'required' array.
+
+-- tool "search_orders" · tools[1] · 9 violation(s) (2 high, 6 medium, 1 low)
+  [high  ] TSL104 tool-description-vague · tools[1].description
+           tool description is vague (only 2 word(s)): "Runs stuff."
+           evidence: Runs stuff.
+           fix: Describe the action, the object and the result (e.g. 'Look up a customer by email and return profile, order count and last login').
+  [high  ] TSL202 type-invalid · tools[1].inputSchema.properties.query.type
+           invalid type "text" — allowed: string, number, integer, boolean, object, array, null
+           evidence: "text"
+           fix: Use one of: string, number, integer, boolean, object, array, null (or a list of them).
+  [medium] TSL204 property-description-vague · tools[1].inputSchema.properties.query.description
+           property description is vague (only 2 word(s)): "Search query"
+           evidence: Search query
+           fix: State the meaning, unit/format and an example (e.g. 'Maximum number of orders to return (1-100, default 20)').
+  [medium] TSL215 array-items-missing · tools[1].inputSchema.properties.date_range
+           array schema has no "items" — the model does not know the element shape
+           evidence: {"type":"array"}
+           fix: Add `"items": {"type": ...}` (and a description of the element) to the array.
+  [medium] TSL207 enum-duplicate · tools[1].inputSchema.properties.status.enum
+           enum lists 1 value(s) more than once: "pending" x2
+           evidence: ["pending","paid","shipped","delivered","cancelled","refunded","pending"]
+           fix: Remove duplicate enum entries.
+  [medium] TSL203 property-description-missing · tools[1].inputSchema.properties.page.description
+           property "page" has no description — the model has to guess what to pass
+           fix: Add a one-line description with format and an example value for the property.
+  [medium] TSL214 nesting-depth · tools[1].inputSchema.properties.scope.properties.deep.properties.level_a.properties.level_b.properties.level_c
+           schema nesting depth 6 exceeds the limit of 5
+           fix: Flatten the object (dot-separated strings, a flat list, or a separate tool).
+  [medium] TSL213 additional-properties-unset · tools[1].inputSchema
+           object schema does not set "additionalProperties": false — the model may send arbitrary keys
+           fix: Add `"additionalProperties": false` (or a schema for the values) to the object.
+  [low   ] TSL107 tool-description-no-usage-guidance · tools[1].description
+           tool description never says when to use it (no "use", "call", "invoke" or "when")
+           evidence: Runs stuff.
+           fix: Add a trigger sentence such as 'Use when the user asks about an existing customer'.
+
+-- tool "run_sql" · tools[2] · 14 violation(s) (5 high, 3 medium, 6 low)
+  [high  ] TSL105 tool-description-placeholder · tools[2].description
+           tool description still contains placeholder text "TODO"
+           evidence: TODO: describe this tool
+           fix: Replace the placeholder with a real description before shipping the tool.
+  [high  ] TSL219 pattern-invalid · tools[2].inputSchema.properties.sql.pattern
+           pattern "SELECT .*(" is not a valid regular expression (missing ), unterminated subpattern at position 9)
+           evidence: SELECT .*(
+           fix: Fix the regex so it compiles (test it with a regex tester first).
+  [high  ] TSL208 enum-empty · tools[2].inputSchema.properties.output_format.enum
+           enum is an empty list — no value can ever validate
+           evidence: []
+           fix: List the allowed values, or drop 'enum' and use 'type' plus a description.
+  [high  ] TSL211 required-unknown · tools[2].inputSchema.required
+           required lists 1 name(s) that are not defined in properties: "schema"
+           evidence: ["sql","schema"]
+           fix: Add the missing property under 'properties', or remove the name from 'required'.
+  [high  ] TSL220 ref-unresolved · tools[2].inputSchema.properties.connection
+           $ref "#/$defs/ConnectionConfig" does not resolve inside this tool schema
+           evidence: #/$defs/ConnectionConfig
+           fix: Add the referenced entry under $defs/definitions or correct the JSON pointer.
+  [medium] TSL206 property-description-verbose · tools[2].inputSchema.properties.sql.description
+           property description is 828 chars (~207 tokens), over the 300-char limit — trim 528 chars (~132 tokens)
+           evidence: The SQL statement to execute against the warehouse connection. It must be a read-only SELECT statement and must not con…
+           fix: Trim the description to meaning, format and constraints; move long examples elsewhere.
+  [medium] TSL203 property-description-missing · tools[2].inputSchema.properties.connection.description
+           property "connection" has no description — the model has to guess what to pass
+           fix: Add a one-line description with format and an example value for the property.
+  [medium] TSL209 enum-type-mismatch · tools[2].inputSchema.properties.row_limit.enum
+           enum value(s) do not match "type": "integer": "10" (string), "100" (string), "unlimited" (string)
+           evidence: ["10","100","unlimited"]
+           fix: Make every enum value match the declared type (or add the missing type to 'type').
+  [low   ] TSL107 tool-description-no-usage-guidance · tools[2].description
+           tool description never says when to use it (no "use", "call", "invoke" or "when")
+           evidence: TODO: describe this tool
+           fix: Add a trigger sentence such as 'Use when the user asks about an existing customer'.
+  [low   ] TSL210 enum-large · tools[2].inputSchema.properties.tables.enum
+           enum lists 60 values (~166 tokens), over the 50-value limit — consider a shorter set or a separate lookup tool
+           evidence: 60 values
+           fix: Shrink the enum, or expose a lookup/list tool so the model fetches valid values on demand.
+  [low   ] TSL218 constraint-bounds-conflict · tools[2].inputSchema.properties.row_limit.minimum
+           minimum (1000) is greater than maximum (10) — no value can satisfy both
+           evidence: {"maximum":10,"minimum":1000}
+           fix: Swap or correct minimum/maximum, minLength/maxLength, minItems/maxItems.
+  [low   ] TSL216 default-type-mismatch · tools[2].inputSchema.properties.timeout_s.default
+           default "30" (string) does not match "type": "integer"
+           evidence: "30"
+           fix: Make 'default' match the type, or fix the type to match the default.
+  [low   ] TSL217 property-name-invalid · tools[2].inputSchema.properties.order by
+           property name "order by" uses characters many LLMs handle poorly — prefer snake_case
+           evidence: order by
+           fix: Rename the property to snake_case (letters, digits, underscore).
+  [low   ] TSL221 empty-schema · tools[2].inputSchema.properties.options
+           empty schema {} accepts any value — declare "type" and its properties
+           evidence: {}
+           fix: Declare the type and (for objects) its properties.
+
+-- tool "fetch.url" · tools[3].function · 2 violation(s) (2 medium)
+  [medium] TSL102 tool-name-invalid · tools[3].function.name
+           tool name "fetch.url" is not valid — use 1-64 characters from letters, digits, "_" or "-"
+           evidence: fetch.url
+           fix: Rename the tool to match ^[A-Za-z0-9_-]{1,64}$ (e.g. `lookup_customer`).
+  [medium] TSL213 additional-properties-unset · tools[3].function.parameters.properties.headers
+           object schema does not set "additionalProperties": false — the model may send arbitrary keys
+           fix: Add `"additionalProperties": false` (or a schema for the values) to the object.
+
+-- tool "delete_records" · tools[4].function · 2 violation(s) (2 high)
+  [high  ] TSL103 tool-description-missing · tools[4].function.description
+           tool description is missing — the model has to guess what this tool does
+           fix: Write 1-2 sentences: what the tool does, what it returns, and when to call it.
+  [high  ] TSL109 tool-schema-not-object · tools[4].function.parameters.type
+           input schema root type is "array", expected "object" — tool arguments must be a JSON object
+           evidence: "array"
+           fix: Make the root schema `{"type": "object", "properties": {...}}`.
+
+-- tool "(unnamed)" · tools[5] · 1 violation(s) (1 high)
+  [high  ] TSL101 tool-name-missing · tools[5].name
+           tool name is missing or empty — the model cannot choose an unnamed tool
+           fix: Give the tool a unique, descriptive name such as `search_orders`.
+
+-- tool "bulk_upsert_records" · tools[6] · 2 violation(s) (2 medium)
+  [medium] TSL106 tool-description-verbose · tools[6].description
+           tool description is 5900 chars (~1475 tokens), over the 600-char limit — trim 5300 chars (~1325 tokens)
+           evidence: Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is m…
+           fix: Trim to the essentials: what it does, when to use it, what it returns. Move examples to the tool's own docs.
+  [medium] TSL110 tool-token-budget · tools[6]
+           tool definition is ~1610 tokens (6440 chars), over the 1500-token budget — trim descriptions or split the tool
+           evidence: 6440 chars
+           fix: Shorten descriptions, shrink enums, or split the tool into smaller focused tools.
+
+-- tool "list_regions" · tools[7] · 1 violation(s) (1 low)
+  [low   ] TSL107 tool-description-no-usage-guidance · tools[7].description
+           tool description never says when to use it (no "use", "call", "invoke" or "when")
+           evidence: Returns the available deployment regions with their latency tier and current maintenance window.
+           fix: Add a trigger sentence such as 'Use when the user asks about an existing customer'.
+
+Result: FAIL — 11 violation(s) at or above 'high' (exit 1)

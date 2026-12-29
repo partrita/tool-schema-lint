@@ -1,0 +1,157 @@
+{
+  "tools": [
+    {
+      "name": "get_weather",
+      "description": "Get the current weather for a city. Use when the user asks about temperature, rain or wind at a location.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "city",
+          "unit"
+        ],
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City name such as 'Seoul' or 'Busan', optionally with a country code."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Temperature unit to report, either celsius or fahrenheit.",
+            "enum": [
+              "celsius",
+              "fahrenheit"
+            ]
+          },
+          "include_hourly": {
+            "type": "boolean",
+            "description": "Include the next 12 hourly forecast slots when true.",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "search_flights",
+      "description": "Search one-way flights between two airports. Use when the user wants to compare departure times or prices for a specific travel date.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "origin",
+          "destination",
+          "departure_date"
+        ],
+        "properties": {
+          "origin": {
+            "type": "string",
+            "description": "IATA airport code for the departure airport, three letters such as ICN.",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "destination": {
+            "type": "string",
+            "description": "IATA airport code for the arrival airport, three letters such as HND.",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "departure_date": {
+            "type": "string",
+            "description": "Departure date in ISO format YYYY-MM-DD.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "cabin": {
+            "type": "string",
+            "description": "Cabin class to search, one of economy, premium or business.",
+            "enum": [
+              "economy",
+              "premium",
+              "business"
+            ],
+            "default": "economy"
+          },
+          "max_results": {
+            "type": "integer",
+            "description": "Maximum number of flight options to return, between 1 and 50.",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "passengers": {
+            "type": "array",
+            "description": "Ages of the passengers travelling, one entry per person.",
+            "minItems": 1,
+            "maxItems": 9,
+            "items": {
+              "type": "integer",
+              "description": "Passenger age in whole years.",
+              "minimum": 0,
+              "maximum": 120
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "create_calendar_event",
+      "description": "Create a calendar event on the user's primary calendar. Use when the user asks to schedule a meeting, reminder or appointment with a date and time.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "start",
+          "end"
+        ],
+        "$defs": {
+          "LocalDateTime": {
+            "type": "string",
+            "description": "Local date and time in ISO 8601 format without timezone, such as 2026-01-15T09:30.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$"
+          }
+        },
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short event title shown on the calendar, at most 120 characters.",
+            "maxLength": 120
+          },
+          "start": {
+            "$ref": "#/$defs/LocalDateTime",
+            "description": "Event start date and time in local time."
+          },
+          "end": {
+            "$ref": "#/$defs/LocalDateTime",
+            "description": "Event end date and time in local time."
+          },
+          "attendees": {
+            "type": "array",
+            "description": "Email addresses of people to invite to the event.",
+            "items": {
+              "type": "string",
+              "description": "Email address of one invitee."
+            }
+          },
+          "location": {
+            "type": "object",
+            "description": "Physical or virtual location of the event.",
+            "additionalProperties": false,
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "Human readable place name such as the office room number."
+              },
+              "address": {
+                "type": "string",
+                "description": "Street address used when the location is physical."
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

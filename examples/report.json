@@ -1,0 +1,764 @@
+{
+  "tool": "tool-schema-lint",
+  "version": "0.1.0",
+  "target": "examples/vulnerable_tools.json",
+  "fail_on": "high",
+  "status": "fail",
+  "exit_code": 1,
+  "summary": {
+    "files": 1,
+    "files_skipped": 0,
+    "tools": 8,
+    "violations": 40,
+    "failing": 11,
+    "by_severity": {
+      "high": 11,
+      "medium": 19,
+      "low": 10
+    },
+    "by_rule": [
+      {
+        "id": "TSL101",
+        "name": "tool-name-missing",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "id": "TSL103",
+        "name": "tool-description-missing",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "id": "TSL104",
+        "name": "tool-description-vague",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "id": "TSL105",
+        "name": "tool-description-placeholder",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "id": "TSL109",
+        "name": "tool-schema-not-object",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "id": "TSL202",
+        "name": "type-invalid",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "id": "TSL208",
+        "name": "enum-empty",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "id": "TSL211",
+        "name": "required-unknown",
+        "severity": "high",
+        "count": 2
+      },
+      {
+        "id": "TSL219",
+        "name": "pattern-invalid",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "id": "TSL220",
+        "name": "ref-unresolved",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "id": "TSL102",
+        "name": "tool-name-invalid",
+        "severity": "medium",
+        "count": 1
+      },
+      {
+        "id": "TSL106",
+        "name": "tool-description-verbose",
+        "severity": "medium",
+        "count": 1
+      },
+      {
+        "id": "TSL110",
+        "name": "tool-token-budget",
+        "severity": "medium",
+        "count": 1
+      },
+      {
+        "id": "TSL201",
+        "name": "type-missing",
+        "severity": "medium",
+        "count": 1
+      },
+      {
+        "id": "TSL203",
+        "name": "property-description-missing",
+        "severity": "medium",
+        "count": 3
+      },
+      {
+        "id": "TSL204",
+        "name": "property-description-vague",
+        "severity": "medium",
+        "count": 2
+      },
+      {
+        "id": "TSL206",
+        "name": "property-description-verbose",
+        "severity": "medium",
+        "count": 1
+      },
+      {
+        "id": "TSL207",
+        "name": "enum-duplicate",
+        "severity": "medium",
+        "count": 2
+      },
+      {
+        "id": "TSL209",
+        "name": "enum-type-mismatch",
+        "severity": "medium",
+        "count": 1
+      },
+      {
+        "id": "TSL213",
+        "name": "additional-properties-unset",
+        "severity": "medium",
+        "count": 4
+      },
+      {
+        "id": "TSL214",
+        "name": "nesting-depth",
+        "severity": "medium",
+        "count": 1
+      },
+      {
+        "id": "TSL215",
+        "name": "array-items-missing",
+        "severity": "medium",
+        "count": 1
+      },
+      {
+        "id": "TSL107",
+        "name": "tool-description-no-usage-guidance",
+        "severity": "low",
+        "count": 3
+      },
+      {
+        "id": "TSL210",
+        "name": "enum-large",
+        "severity": "low",
+        "count": 1
+      },
+      {
+        "id": "TSL212",
+        "name": "required-duplicate",
+        "severity": "low",
+        "count": 1
+      },
+      {
+        "id": "TSL216",
+        "name": "default-type-mismatch",
+        "severity": "low",
+        "count": 2
+      },
+      {
+        "id": "TSL217",
+        "name": "property-name-invalid",
+        "severity": "low",
+        "count": 1
+      },
+      {
+        "id": "TSL218",
+        "name": "constraint-bounds-conflict",
+        "severity": "low",
+        "count": 1
+      },
+      {
+        "id": "TSL221",
+        "name": "empty-schema",
+        "severity": "low",
+        "count": 1
+      }
+    ],
+    "token_estimate": {
+      "total": 3044,
+      "over_budget": 1325
+    }
+  },
+  "files": [
+    {
+      "path": "examples/vulnerable_tools.json",
+      "dialect": "mixed:mcp+openai",
+      "tools": 8,
+      "skipped": false
+    }
+  ],
+  "tools": [
+    {
+      "name": "lookup_customer",
+      "pointer": "tools[0]",
+      "file": "examples/vulnerable_tools.json",
+      "dialect": "mcp",
+      "violations": 9,
+      "highest": "high",
+      "tokens": 189
+    },
+    {
+      "name": "search_orders",
+      "pointer": "tools[1]",
+      "file": "examples/vulnerable_tools.json",
+      "dialect": "mcp",
+      "violations": 9,
+      "highest": "high",
+      "tokens": 354
+    },
+    {
+      "name": "run_sql",
+      "pointer": "tools[2]",
+      "file": "examples/vulnerable_tools.json",
+      "dialect": "mcp",
+      "violations": 14,
+      "highest": "high",
+      "tokens": 589
+    },
+    {
+      "name": "fetch.url",
+      "pointer": "tools[3].function",
+      "file": "examples/vulnerable_tools.json",
+      "dialect": "openai",
+      "violations": 2,
+      "highest": "medium",
+      "tokens": 126
+    },
+    {
+      "name": "delete_records",
+      "pointer": "tools[4].function",
+      "file": "examples/vulnerable_tools.json",
+      "dialect": "openai",
+      "violations": 2,
+      "highest": "high",
+      "tokens": 33
+    },
+    {
+      "name": "",
+      "pointer": "tools[5]",
+      "file": "examples/vulnerable_tools.json",
+      "dialect": "mcp",
+      "violations": 1,
+      "highest": "high",
+      "tokens": 89
+    },
+    {
+      "name": "bulk_upsert_records",
+      "pointer": "tools[6]",
+      "file": "examples/vulnerable_tools.json",
+      "dialect": "mcp",
+      "violations": 2,
+      "highest": "medium",
+      "tokens": 1610
+    },
+    {
+      "name": "list_regions",
+      "pointer": "tools[7]",
+      "file": "examples/vulnerable_tools.json",
+      "dialect": "mcp",
+      "violations": 1,
+      "highest": "low",
+      "tokens": 54
+    }
+  ],
+  "violations": [
+    {
+      "rule": "TSL211",
+      "name": "required-unknown",
+      "severity": "high",
+      "category": "required",
+      "tool": "lookup_customer",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[0].inputSchema.required",
+      "message": "required lists 1 name(s) that are not defined in properties: \"org_id\"",
+      "evidence": "[\"customer_email\",\"org_id\",\"customer_email\"]",
+      "hint": "Add the missing property under 'properties', or remove the name from 'required'."
+    },
+    {
+      "rule": "TSL204",
+      "name": "property-description-vague",
+      "severity": "medium",
+      "category": "description",
+      "tool": "lookup_customer",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[0].inputSchema.properties.limit.description",
+      "message": "property description is vague (only 1 word(s)): \"Max\"",
+      "evidence": "Max",
+      "hint": "State the meaning, unit/format and an example (e.g. 'Maximum number of orders to return (1-100, default 20)')."
+    },
+    {
+      "rule": "TSL203",
+      "name": "property-description-missing",
+      "severity": "medium",
+      "category": "description",
+      "tool": "lookup_customer",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[0].inputSchema.properties.include_orders.description",
+      "message": "property \"include_orders\" has no description — the model has to guess what to pass",
+      "evidence": "",
+      "hint": "Add a one-line description with format and an example value for the property."
+    },
+    {
+      "rule": "TSL201",
+      "name": "type-missing",
+      "severity": "medium",
+      "category": "type",
+      "tool": "lookup_customer",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[0].inputSchema.properties.filters.properties.status",
+      "message": "schema has no \"type\" (enum without a type is ambiguous) — the model cannot tell what value shape is expected",
+      "evidence": "{\"description\":\"Order status filter, for example active or inactive.\",\"enum\":[\"active\",\"inactive\",\"active\",\"pending\"]}",
+      "hint": "Add `\"type\"` (\"string\", \"integer\", \"boolean\", \"object\", \"array\"...) to the node."
+    },
+    {
+      "rule": "TSL207",
+      "name": "enum-duplicate",
+      "severity": "medium",
+      "category": "enum",
+      "tool": "lookup_customer",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[0].inputSchema.properties.filters.properties.status.enum",
+      "message": "enum lists 1 value(s) more than once: \"active\" x2",
+      "evidence": "[\"active\",\"inactive\",\"active\",\"pending\"]",
+      "hint": "Remove duplicate enum entries."
+    },
+    {
+      "rule": "TSL213",
+      "name": "additional-properties-unset",
+      "severity": "medium",
+      "category": "schema",
+      "tool": "lookup_customer",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[0].inputSchema.properties.filters",
+      "message": "object schema does not set \"additionalProperties\": false — the model may send arbitrary keys",
+      "evidence": "",
+      "hint": "Add `\"additionalProperties\": false` (or a schema for the values) to the object."
+    },
+    {
+      "rule": "TSL213",
+      "name": "additional-properties-unset",
+      "severity": "medium",
+      "category": "schema",
+      "tool": "lookup_customer",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[0].inputSchema",
+      "message": "object schema does not set \"additionalProperties\": false — the model may send arbitrary keys",
+      "evidence": "",
+      "hint": "Add `\"additionalProperties\": false` (or a schema for the values) to the object."
+    },
+    {
+      "rule": "TSL216",
+      "name": "default-type-mismatch",
+      "severity": "low",
+      "category": "schema",
+      "tool": "lookup_customer",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[0].inputSchema.properties.limit.default",
+      "message": "default \"ten\" (string) does not match \"type\": \"integer\"",
+      "evidence": "\"ten\"",
+      "hint": "Make 'default' match the type, or fix the type to match the default."
+    },
+    {
+      "rule": "TSL212",
+      "name": "required-duplicate",
+      "severity": "low",
+      "category": "required",
+      "tool": "lookup_customer",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[0].inputSchema.required",
+      "message": "required lists customer_email more than once",
+      "evidence": "[\"customer_email\",\"org_id\",\"customer_email\"]",
+      "hint": "Deduplicate the 'required' array."
+    },
+    {
+      "rule": "TSL104",
+      "name": "tool-description-vague",
+      "severity": "high",
+      "category": "description",
+      "tool": "search_orders",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[1].description",
+      "message": "tool description is vague (only 2 word(s)): \"Runs stuff.\"",
+      "evidence": "Runs stuff.",
+      "hint": "Describe the action, the object and the result (e.g. 'Look up a customer by email and return profile, order count and last login')."
+    },
+    {
+      "rule": "TSL202",
+      "name": "type-invalid",
+      "severity": "high",
+      "category": "type",
+      "tool": "search_orders",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[1].inputSchema.properties.query.type",
+      "message": "invalid type \"text\" — allowed: string, number, integer, boolean, object, array, null",
+      "evidence": "\"text\"",
+      "hint": "Use one of: string, number, integer, boolean, object, array, null (or a list of them)."
+    },
+    {
+      "rule": "TSL204",
+      "name": "property-description-vague",
+      "severity": "medium",
+      "category": "description",
+      "tool": "search_orders",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[1].inputSchema.properties.query.description",
+      "message": "property description is vague (only 2 word(s)): \"Search query\"",
+      "evidence": "Search query",
+      "hint": "State the meaning, unit/format and an example (e.g. 'Maximum number of orders to return (1-100, default 20)')."
+    },
+    {
+      "rule": "TSL215",
+      "name": "array-items-missing",
+      "severity": "medium",
+      "category": "schema",
+      "tool": "search_orders",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[1].inputSchema.properties.date_range",
+      "message": "array schema has no \"items\" — the model does not know the element shape",
+      "evidence": "{\"type\":\"array\"}",
+      "hint": "Add `\"items\": {\"type\": ...}` (and a description of the element) to the array."
+    },
+    {
+      "rule": "TSL207",
+      "name": "enum-duplicate",
+      "severity": "medium",
+      "category": "enum",
+      "tool": "search_orders",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[1].inputSchema.properties.status.enum",
+      "message": "enum lists 1 value(s) more than once: \"pending\" x2",
+      "evidence": "[\"pending\",\"paid\",\"shipped\",\"delivered\",\"cancelled\",\"refunded\",\"pending\"]",
+      "hint": "Remove duplicate enum entries."
+    },
+    {
+      "rule": "TSL203",
+      "name": "property-description-missing",
+      "severity": "medium",
+      "category": "description",
+      "tool": "search_orders",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[1].inputSchema.properties.page.description",
+      "message": "property \"page\" has no description — the model has to guess what to pass",
+      "evidence": "",
+      "hint": "Add a one-line description with format and an example value for the property."
+    },
+    {
+      "rule": "TSL214",
+      "name": "nesting-depth",
+      "severity": "medium",
+      "category": "schema",
+      "tool": "search_orders",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[1].inputSchema.properties.scope.properties.deep.properties.level_a.properties.level_b.properties.level_c",
+      "message": "schema nesting depth 6 exceeds the limit of 5",
+      "evidence": "",
+      "hint": "Flatten the object (dot-separated strings, a flat list, or a separate tool)."
+    },
+    {
+      "rule": "TSL213",
+      "name": "additional-properties-unset",
+      "severity": "medium",
+      "category": "schema",
+      "tool": "search_orders",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[1].inputSchema",
+      "message": "object schema does not set \"additionalProperties\": false — the model may send arbitrary keys",
+      "evidence": "",
+      "hint": "Add `\"additionalProperties\": false` (or a schema for the values) to the object."
+    },
+    {
+      "rule": "TSL107",
+      "name": "tool-description-no-usage-guidance",
+      "severity": "low",
+      "category": "description",
+      "tool": "search_orders",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[1].description",
+      "message": "tool description never says when to use it (no \"use\", \"call\", \"invoke\" or \"when\")",
+      "evidence": "Runs stuff.",
+      "hint": "Add a trigger sentence such as 'Use when the user asks about an existing customer'."
+    },
+    {
+      "rule": "TSL105",
+      "name": "tool-description-placeholder",
+      "severity": "high",
+      "category": "description",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].description",
+      "message": "tool description still contains placeholder text \"TODO\"",
+      "evidence": "TODO: describe this tool",
+      "hint": "Replace the placeholder with a real description before shipping the tool."
+    },
+    {
+      "rule": "TSL219",
+      "name": "pattern-invalid",
+      "severity": "high",
+      "category": "schema",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.properties.sql.pattern",
+      "message": "pattern \"SELECT .*(\" is not a valid regular expression (missing ), unterminated subpattern at position 9)",
+      "evidence": "SELECT .*(",
+      "hint": "Fix the regex so it compiles (test it with a regex tester first)."
+    },
+    {
+      "rule": "TSL208",
+      "name": "enum-empty",
+      "severity": "high",
+      "category": "enum",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.properties.output_format.enum",
+      "message": "enum is an empty list — no value can ever validate",
+      "evidence": "[]",
+      "hint": "List the allowed values, or drop 'enum' and use 'type' plus a description."
+    },
+    {
+      "rule": "TSL211",
+      "name": "required-unknown",
+      "severity": "high",
+      "category": "required",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.required",
+      "message": "required lists 1 name(s) that are not defined in properties: \"schema\"",
+      "evidence": "[\"sql\",\"schema\"]",
+      "hint": "Add the missing property under 'properties', or remove the name from 'required'."
+    },
+    {
+      "rule": "TSL220",
+      "name": "ref-unresolved",
+      "severity": "high",
+      "category": "schema",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.properties.connection",
+      "message": "$ref \"#/$defs/ConnectionConfig\" does not resolve inside this tool schema",
+      "evidence": "#/$defs/ConnectionConfig",
+      "hint": "Add the referenced entry under $defs/definitions or correct the JSON pointer."
+    },
+    {
+      "rule": "TSL206",
+      "name": "property-description-verbose",
+      "severity": "medium",
+      "category": "description",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.properties.sql.description",
+      "message": "property description is 828 chars (~207 tokens), over the 300-char limit — trim 528 chars (~132 tokens)",
+      "evidence": "The SQL statement to execute against the warehouse connection. It must be a read-only SELECT statement and must not con…",
+      "hint": "Trim the description to meaning, format and constraints; move long examples elsewhere."
+    },
+    {
+      "rule": "TSL203",
+      "name": "property-description-missing",
+      "severity": "medium",
+      "category": "description",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.properties.connection.description",
+      "message": "property \"connection\" has no description — the model has to guess what to pass",
+      "evidence": "",
+      "hint": "Add a one-line description with format and an example value for the property."
+    },
+    {
+      "rule": "TSL209",
+      "name": "enum-type-mismatch",
+      "severity": "medium",
+      "category": "enum",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.properties.row_limit.enum",
+      "message": "enum value(s) do not match \"type\": \"integer\": \"10\" (string), \"100\" (string), \"unlimited\" (string)",
+      "evidence": "[\"10\",\"100\",\"unlimited\"]",
+      "hint": "Make every enum value match the declared type (or add the missing type to 'type')."
+    },
+    {
+      "rule": "TSL107",
+      "name": "tool-description-no-usage-guidance",
+      "severity": "low",
+      "category": "description",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].description",
+      "message": "tool description never says when to use it (no \"use\", \"call\", \"invoke\" or \"when\")",
+      "evidence": "TODO: describe this tool",
+      "hint": "Add a trigger sentence such as 'Use when the user asks about an existing customer'."
+    },
+    {
+      "rule": "TSL210",
+      "name": "enum-large",
+      "severity": "low",
+      "category": "enum",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.properties.tables.enum",
+      "message": "enum lists 60 values (~166 tokens), over the 50-value limit — consider a shorter set or a separate lookup tool",
+      "evidence": "60 values",
+      "hint": "Shrink the enum, or expose a lookup/list tool so the model fetches valid values on demand."
+    },
+    {
+      "rule": "TSL218",
+      "name": "constraint-bounds-conflict",
+      "severity": "low",
+      "category": "schema",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.properties.row_limit.minimum",
+      "message": "minimum (1000) is greater than maximum (10) — no value can satisfy both",
+      "evidence": "{\"maximum\":10,\"minimum\":1000}",
+      "hint": "Swap or correct minimum/maximum, minLength/maxLength, minItems/maxItems."
+    },
+    {
+      "rule": "TSL216",
+      "name": "default-type-mismatch",
+      "severity": "low",
+      "category": "schema",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.properties.timeout_s.default",
+      "message": "default \"30\" (string) does not match \"type\": \"integer\"",
+      "evidence": "\"30\"",
+      "hint": "Make 'default' match the type, or fix the type to match the default."
+    },
+    {
+      "rule": "TSL217",
+      "name": "property-name-invalid",
+      "severity": "low",
+      "category": "schema",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.properties.order by",
+      "message": "property name \"order by\" uses characters many LLMs handle poorly — prefer snake_case",
+      "evidence": "order by",
+      "hint": "Rename the property to snake_case (letters, digits, underscore)."
+    },
+    {
+      "rule": "TSL221",
+      "name": "empty-schema",
+      "severity": "low",
+      "category": "schema",
+      "tool": "run_sql",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[2].inputSchema.properties.options",
+      "message": "empty schema {} accepts any value — declare \"type\" and its properties",
+      "evidence": "{}",
+      "hint": "Declare the type and (for objects) its properties."
+    },
+    {
+      "rule": "TSL102",
+      "name": "tool-name-invalid",
+      "severity": "medium",
+      "category": "tool",
+      "tool": "fetch.url",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[3].function.name",
+      "message": "tool name \"fetch.url\" is not valid — use 1-64 characters from letters, digits, \"_\" or \"-\"",
+      "evidence": "fetch.url",
+      "hint": "Rename the tool to match ^[A-Za-z0-9_-]{1,64}$ (e.g. `lookup_customer`)."
+    },
+    {
+      "rule": "TSL213",
+      "name": "additional-properties-unset",
+      "severity": "medium",
+      "category": "schema",
+      "tool": "fetch.url",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[3].function.parameters.properties.headers",
+      "message": "object schema does not set \"additionalProperties\": false — the model may send arbitrary keys",
+      "evidence": "",
+      "hint": "Add `\"additionalProperties\": false` (or a schema for the values) to the object."
+    },
+    {
+      "rule": "TSL103",
+      "name": "tool-description-missing",
+      "severity": "high",
+      "category": "description",
+      "tool": "delete_records",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[4].function.description",
+      "message": "tool description is missing — the model has to guess what this tool does",
+      "evidence": "",
+      "hint": "Write 1-2 sentences: what the tool does, what it returns, and when to call it."
+    },
+    {
+      "rule": "TSL109",
+      "name": "tool-schema-not-object",
+      "severity": "high",
+      "category": "schema",
+      "tool": "delete_records",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[4].function.parameters.type",
+      "message": "input schema root type is \"array\", expected \"object\" — tool arguments must be a JSON object",
+      "evidence": "\"array\"",
+      "hint": "Make the root schema `{\"type\": \"object\", \"properties\": {...}}`."
+    },
+    {
+      "rule": "TSL101",
+      "name": "tool-name-missing",
+      "severity": "high",
+      "category": "tool",
+      "tool": "(unnamed)",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[5].name",
+      "message": "tool name is missing or empty — the model cannot choose an unnamed tool",
+      "evidence": "",
+      "hint": "Give the tool a unique, descriptive name such as `search_orders`."
+    },
+    {
+      "rule": "TSL106",
+      "name": "tool-description-verbose",
+      "severity": "medium",
+      "category": "description",
+      "tool": "bulk_upsert_records",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[6].description",
+      "message": "tool description is 5900 chars (~1475 tokens), over the 600-char limit — trim 5300 chars (~1325 tokens)",
+      "evidence": "Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is m…",
+      "hint": "Trim to the essentials: what it does, when to use it, what it returns. Move examples to the tool's own docs."
+    },
+    {
+      "rule": "TSL110",
+      "name": "tool-token-budget",
+      "severity": "medium",
+      "category": "budget",
+      "tool": "bulk_upsert_records",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[6]",
+      "message": "tool definition is ~1610 tokens (6440 chars), over the 1500-token budget — trim descriptions or split the tool",
+      "evidence": "6440 chars",
+      "hint": "Shorten descriptions, shrink enums, or split the tool into smaller focused tools."
+    },
+    {
+      "rule": "TSL107",
+      "name": "tool-description-no-usage-guidance",
+      "severity": "low",
+      "category": "description",
+      "tool": "list_regions",
+      "file": "examples/vulnerable_tools.json",
+      "location": "tools[7].description",
+      "message": "tool description never says when to use it (no \"use\", \"call\", \"invoke\" or \"when\")",
+      "evidence": "Returns the available deployment regions with their latency tier and current maintenance window.",
+      "hint": "Add a trigger sentence such as 'Use when the user asks about an existing customer'."
+    }
+  ]
+}

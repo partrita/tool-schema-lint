@@ -1,0 +1,342 @@
+{
+  "tools": [
+    {
+      "name": "lookup_customer",
+      "description": "Look up a single customer record by email or numeric ID. Returns the profile, order count and last login time. Use when the user asks about an existing customer.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "customer_email",
+          "org_id",
+          "customer_email"
+        ],
+        "properties": {
+          "customer_email": {
+            "type": "string",
+            "description": "Customer email address to look up."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max",
+            "default": "ten",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "include_orders": {
+            "type": "boolean"
+          },
+          "filters": {
+            "type": "object",
+            "description": "Optional filters applied to the customer's orders.",
+            "properties": {
+              "status": {
+                "enum": [
+                  "active",
+                  "inactive",
+                  "active",
+                  "pending"
+                ],
+                "description": "Order status filter, for example active or inactive."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "search_orders",
+      "description": "Runs stuff.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "text",
+            "description": "Search query"
+          },
+          "date_range": {
+            "type": "array",
+            "description": "Pair of ISO dates [start, end] used to narrow the order search."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "shipped",
+              "delivered",
+              "cancelled",
+              "refunded",
+              "pending"
+            ],
+            "description": "Only return orders in this status."
+          },
+          "page": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "object",
+            "description": "Narrows which regions and teams the order search covers.",
+            "additionalProperties": false,
+            "properties": {
+              "days": {
+                "type": "integer",
+                "description": "How many days back to include in the order search."
+              },
+              "deep": {
+                "type": "object",
+                "description": "Nested order filter group level_a holding deeper search constraints.",
+                "additionalProperties": false,
+                "properties": {
+                  "level_a": {
+                    "type": "object",
+                    "description": "Nested order filter group level_b holding deeper search constraints.",
+                    "additionalProperties": false,
+                    "properties": {
+                      "level_b": {
+                        "type": "object",
+                        "description": "Nested order filter group level_c holding deeper search constraints.",
+                        "additionalProperties": false,
+                        "properties": {
+                          "level_c": {
+                            "type": "object",
+                            "description": "Nested order filter group level_d holding deeper search constraints.",
+                            "additionalProperties": false,
+                            "properties": {
+                              "level_d": {
+                                "type": "string",
+                                "description": "Final value stored at the bottom of the nested order filter."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "run_sql",
+      "description": "TODO: describe this tool",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sql",
+          "schema"
+        ],
+        "properties": {
+          "sql": {
+            "type": "string",
+            "description": "The SQL statement to execute against the warehouse connection. It must be a read-only SELECT statement and must not contain data definition or data manipulation keywords such as DROP, DELETE, UPDATE, INSERT, ALTER, CREATE, TRUNCATE, GRANT or REVOKE. Always project only the columns that are needed for the answer, always add a LIMIT clause that is no larger than the row_limit parameter, and prefer explicit JOIN syntax over comma joins. When the statement references a table outside the public schema, prefix it with the schema name. The statement is sent verbatim to the warehouse, so comments, trailing semicolons and multiple statements are rejected by the server. If the query fails because of a missing column, inspect the table with describe_table and rewrite the statement before trying again; do not guess column names.",
+            "pattern": "SELECT .*("
+          },
+          "connection": {
+            "$ref": "#/$defs/ConnectionConfig"
+          },
+          "tables": {
+            "type": "string",
+            "description": "Restrict the query to one of the listed warehouse tables.",
+            "enum": [
+              "table_00",
+              "table_01",
+              "table_02",
+              "table_03",
+              "table_04",
+              "table_05",
+              "table_06",
+              "table_07",
+              "table_08",
+              "table_09",
+              "table_10",
+              "table_11",
+              "table_12",
+              "table_13",
+              "table_14",
+              "table_15",
+              "table_16",
+              "table_17",
+              "table_18",
+              "table_19",
+              "table_20",
+              "table_21",
+              "table_22",
+              "table_23",
+              "table_24",
+              "table_25",
+              "table_26",
+              "table_27",
+              "table_28",
+              "table_29",
+              "table_30",
+              "table_31",
+              "table_32",
+              "table_33",
+              "table_34",
+              "table_35",
+              "table_36",
+              "table_37",
+              "table_38",
+              "table_39",
+              "table_40",
+              "table_41",
+              "table_42",
+              "table_43",
+              "table_44",
+              "table_45",
+              "table_46",
+              "table_47",
+              "table_48",
+              "table_49",
+              "table_50",
+              "table_51",
+              "table_52",
+              "table_53",
+              "table_54",
+              "table_55",
+              "table_56",
+              "table_57",
+              "table_58",
+              "table_59"
+            ]
+          },
+          "output_format": {
+            "type": "string",
+            "description": "Format used when serialising query results.",
+            "enum": []
+          },
+          "row_limit": {
+            "type": "integer",
+            "description": "Maximum number of rows to return from the query.",
+            "enum": [
+              "10",
+              "100",
+              "unlimited"
+            ],
+            "minimum": 1000,
+            "maximum": 10
+          },
+          "timeout_s": {
+            "type": "integer",
+            "description": "Query timeout in seconds before the warehouse cancels it.",
+            "default": "30"
+          },
+          "order by": {
+            "type": "string",
+            "description": "Column name used to sort the returned rows."
+          },
+          "options": {}
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "fetch.url",
+        "description": "Fetch a URL and return the response body as plain text. Use when the user shares a link to inspect.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Absolute http(s) URL to fetch."
+            },
+            "max_bytes": {
+              "type": "integer",
+              "description": "Maximum number of response bytes to read before truncating."
+            },
+            "headers": {
+              "type": "object",
+              "description": "Extra request headers sent with the fetch request."
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "delete_records",
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Record ID to delete permanently."
+          }
+        }
+      }
+    },
+    {
+      "description": "Permanently delete a batch of records by ID. Use when the user explicitly confirms a deletion.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "description": "Record IDs to delete in one batch.",
+            "items": {
+              "type": "string",
+              "description": "Record ID to delete permanently."
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "bulk_upsert_records",
+      "description": "Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by field, and validated against the CRM schema. Use this tool when the user wants to upsert a batch of customer records into the CRM in a single call; each record is matched by email address, merged field by.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "records"
+        ],
+        "properties": {
+          "records": {
+            "type": "array",
+            "description": "Customer records to upsert in this batch.",
+            "items": {
+              "type": "object",
+              "description": "One customer record to upsert.",
+              "additionalProperties": false,
+              "required": [
+                "email"
+              ],
+              "properties": {
+                "email": {
+                  "type": "string",
+                  "description": "Email address that identifies the customer."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Display name stored on the customer record."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "list_regions",
+      "description": "Returns the available deployment regions with their latency tier and current maintenance window.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    }
+  ]
+}

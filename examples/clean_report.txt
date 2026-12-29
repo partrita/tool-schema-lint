@@ -1,0 +1,12 @@
+tool-schema-lint 0.1.0 · examples/clean_tools.json
+dialect: mcp · 3 tool(s) · 1 file(s)
+
+Summary: no violations · fail-on: high → PASS
+
+-- tool "get_weather" · tools[0] · clean
+
+-- tool "search_flights" · tools[1] · clean
+
+-- tool "create_calendar_event" · tools[2] · clean
+
+Result: PASS — 0 violation(s) at or above 'high' (exit 0)
