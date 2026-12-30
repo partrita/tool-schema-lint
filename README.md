@@ -631,13 +631,15 @@ definitions, 6.37 MB; `big_tools.jsonl` — 6,000 compact tool lines, 8.19 MB; `
 The Python-vs-Rust parity harness ran **323 cases: 318 byte-identical** (stdout, stderr, exit codes and
 generated files) and 5 documented differences:
 
-- **Deliberate:** long options must be spelled out in full (argparse's unambiguous-prefix abbreviation, e.g.
-  `--form json`, is not supported → `unrecognized arguments`).
-- **Known:** `\N{...}` regex character names are accepted without the Unicode name database (CPython rejects
-  unknown names with `undefined character name`; `TSL219` message differs only for bogus names).
-- **Known:** JSON nested beyond 512 levels returns a clean JSON error (exit 2) instead of a Python
+- **Deliberate (3 cases):** long options must be spelled out in full (argparse's unambiguous-prefix
+  abbreviation, e.g. `--form json`, `--max-d 2`, `--fail low`, is not supported → `unrecognized arguments`).
+- **Known (1 case):** `\N{...}` regex character names are accepted without the Unicode name database
+  (CPython rejects unknown names with `undefined character name`; `TSL219` message differs only for bogus names).
+- **Known (1 case):** JSON nested beyond 512 levels returns a clean JSON error (exit 2) instead of a Python
   `RecursionError` traceback (exit 1).
-- **Known:** lone UTF-16 surrogate escapes decode to U+FFFD.
+
+One further input-level detail outside those cases: lone UTF-16 surrogate escapes in JSON strings decode to
+U+FFFD (Rust strings are UTF-8; paired surrogates combine normally like Python).
 
 Everything else — including every rule message, evidence and fix hint, the text/Markdown/JSON reports,
 `rules` output, argparse help/usage/error wording (verbatim 80-column help), `JSONDecodeError`

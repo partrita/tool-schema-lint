@@ -22,10 +22,11 @@ All notable changes to this project are documented here. The format follows [Kee
   **323-case Python-vs-Rust parity harness: 318/323 byte-identical** and 5 documented deliberate/known
   differences (stdout, stderr, exit codes and generated files; includes CRLF/BOM/Unicode files, symlinks,
   invalid UTF-8, malformed JSON positions, a 161-pattern `re.compile` battery and pseudo-TTY color runs).
-  Known differences: long options must be spelled out in full (argparse's unambiguous-prefix abbreviation
+  The 5 cases: long options must be spelled out in full (3 cases — argparse's unambiguous-prefix abbreviation
   is not supported); `\N{...}` regex names are accepted without the Unicode name database (CPython rejects
-  unknown names); JSON nested beyond 512 levels returns a clean JSON error (exit 2) instead of a
-  `RecursionError` traceback (exit 1); lone UTF-16 surrogate escapes decode to U+FFFD.
+  unknown names, 1 case); JSON nested beyond 512 levels returns a clean JSON error (exit 2) instead of a
+  `RecursionError` traceback (exit 1, 1 case). Outside the harness: lone UTF-16 surrogate escapes decode to
+  U+FFFD (Rust strings are UTF-8).
 - `pattern` validation (`TSL219`) now uses an in-crate CPython-compatible `re` syntax validator
   (`src/pyre.rs`): same `re.error` messages and positions for unbalanced groups/classes, bad escapes,
   invalid/repeated/conflicting quantifiers, octal out-of-range, look-behind fixed-width checks, inline
