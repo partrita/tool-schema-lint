@@ -1,6 +1,6 @@
 {
   "tool": "tool-schema-lint",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "target": "examples/vulnerable_tools.json",
   "fail_on": "high",
   "status": "fail",

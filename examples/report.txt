@@ -1,4 +1,4 @@
-tool-schema-lint 0.1.0 · examples/vulnerable_tools.json
+tool-schema-lint 0.2.0 · examples/vulnerable_tools.json
 dialect: mcp+openai · 8 tool(s) · 1 file(s)
 
 Summary: 40 violation(s) — 11 high, 19 medium, 10 low · fail-on: high → FAIL

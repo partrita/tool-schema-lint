@@ -1,0 +1,42 @@
+[package]
+name = "tool-schema-lint"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Lint MCP, OpenAI and Anthropic tool JSON Schemas: vague descriptions, missing types, duplicate enums, required drift, open objects and token waste. Pure Rust single static binary."
+readme = "README.md"
+license = "MIT"
+authors = ["Taeyoon Kim <partrita@users.noreply.github.com>"]
+repository = "https://github.com/partrita/tool-schema-lint"
+keywords = [
+    "mcp",
+    "llm",
+    "tools",
+    "json-schema",
+    "openai",
+    "anthropic",
+    "function-calling",
+    "linter",
+    "cli",
+]
+categories = ["command-line-utilities", "development-tools"]
+
+[lib]
+name = "tool_schema_lint"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tool-schema-lint"
+path = "src/main.rs"
+
+[dependencies]
+# Pure-Rust regex engine (no C compiler / proc-macro crates) so the binary builds
+# with no C toolchain and links statically with musl. Everything else is in-crate.
+regex = "=1.13.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

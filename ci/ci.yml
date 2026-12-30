@@ -1,4 +1,4 @@
-# GitHub Actions CI workflow.
+# GitHub Actions CI workflow (Rust, v0.2.0).
 # Kept under ci/ because the Pickle GitHub App has no 'workflows' write permission.
 # Copy this file to .github/workflows/ci.yml (GitHub web UI or a token with workflow scope) to enable it.
 name: CI
@@ -15,45 +15,75 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
+          components: rustfmt, clippy
 
-      - name: Install
-        run: python -m pip install -e ".[dev]"
+      - uses: Swatinem/rust-cache@v2
 
-      - name: Lint
-        run: ruff check .
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
 
       - name: Test
-        run: pytest
+        run: cargo test --locked
 
-      - name: Dogfood (examples must reproduce the committed verdicts)
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Smoke-test the CLI exit codes
         run: |
-          tool-schema-lint scan examples/clean_tools.json --fail-on low --quiet
-          if tool-schema-lint scan examples/vulnerable_tools.json --fail-on high --quiet; then
-            echo "::error::examples/vulnerable_tools.json should fail the lint"
-            exit 1
-          fi
+          BIN=target/release/tool-schema-lint
+          $BIN version
+          $BIN rules | head -5
+          set +e
+          $BIN scan examples/clean_tools.json --fail-on low --quiet; echo "clean exit=$?"
+          $BIN scan examples/vulnerable_tools.json --quiet; echo "vulnerable exit=$?"
+          $BIN scan no/such/file.json --quiet 2>/dev/null; echo "missing exit=$?"
+          $BIN scan examples/clean_tools.json --bogus 2>/dev/null; echo "usage exit=$?"
+          $BIN scan examples/clean_tools.json --ignore TSL999 --quiet 2>/dev/null; echo "unknown-rule exit=$?"
+          set -e
 
-  build:
+      - name: Dogfood (the bundled examples must reproduce the committed reports)
+        run: |
+          set +e
+          BIN=target/release/tool-schema-lint
+          $BIN scan examples/vulnerable_tools.json --quiet --output /tmp/report.txt; test $? -eq 1 || exit 1
+          $BIN scan examples/vulnerable_tools.json --format markdown --quiet --output /tmp/report.md; test $? -eq 1 || exit 1
+          $BIN scan examples/vulnerable_tools.json --format json --quiet --output /tmp/report.json; test $? -eq 1 || exit 1
+          $BIN scan examples/clean_tools.json --quiet --output /tmp/clean_report.txt; test $? -eq 0 || exit 1
+          set -e
+          diff -u examples/report.txt /tmp/report.txt
+          diff -u examples/report.md /tmp/report.md
+          diff -u examples/report.json /tmp/report.json
+          diff -u examples/clean_report.txt /tmp/clean_report.txt
+
+  build-static:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: "3.12"
-      - run: python -m pip install build
-      - run: python -m build
+          targets: x86_64-unknown-linux-musl
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build static musl binary
+        run: cargo build --release --locked --target x86_64-unknown-linux-musl
+
+      - name: Smoke-test the static binary
+        run: |
+          BIN=target/x86_64-unknown-linux-musl/release/tool-schema-lint
+          $BIN version
+          file $BIN
+
       - uses: actions/upload-artifact@v7
         with:
-          name: dist
-          path: dist/
+          name: tool-schema-lint-x86_64-unknown-linux-musl
+          path: target/x86_64-unknown-linux-musl/release/tool-schema-lint

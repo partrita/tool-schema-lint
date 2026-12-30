@@ -1,4 +1,4 @@
-tool-schema-lint 0.1.0 · examples/clean_tools.json
+tool-schema-lint 0.2.0 · examples/clean_tools.json
 dialect: mcp · 3 tool(s) · 1 file(s)
 
 Summary: no violations · fail-on: high → PASS

@@ -1,16 +1,20 @@
 # tool-schema-lint
 
 [![CI](https://github.com/partrita/tool-schema-lint/actions/workflows/ci.yml/badge.svg)](https://github.com/partrita/tool-schema-lint/actions/workflows/ci.yml)
-[![GitHub release](https://img.shields.io/github/v/release/partrita/tool-schema-lint?color=blue)](https://github.com/partrita/tool-schema-lint/releases)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
-[![dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](pyproject.toml)
+[![GitHub release](https://img.shields.io/github/release/partrita/tool-schema-lint?color=blue)](https://github.com/partrita/tool-schema-lint/releases)
+[![Rust 1.80+](https://img.shields.io/badge/rust-1.80%2B-orange.svg?logo=rust&logoColor=white)](Cargo.toml)
+[![pure Rust](https://img.shields.io/badge/pure%20Rust-single%20binary-brightgreen.svg)](Cargo.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 **Your agent has 40 tools. Can the model actually tell them apart?**
 
 Tool calling fails for boring reasons: a description that says `"Runs stuff."`, a `type: "text"` that no validator accepts, `required: ["org_id"]` with no such property, an `enum` with `"active"` twice, an object that never closes `additionalProperties`, a 5,900-character description resent on every request. `tool-schema-lint` scans **MCP**, **OpenAI function-calling** and **Anthropic** tool definitions (JSON or JSONL), reports **31 rules** with JSON-path locations, evidence and a concrete fix, and **exits 1** the moment a violation at or above your threshold is found.
 
-- **Zero runtime dependencies** — Python 3.10+ standard library only
+`tool-schema-lint` **v0.2.0 is a pure Rust rewrite (single static binary)**: same 31 rules, same reports, same exit codes and byte-identical output to v0.1.0 (version string aside), verified by a 323-case Python-vs-Rust parity harness (318/323 byte-identical + 5 documented differences).
+
+<sub>v0.2.0 is a pure Rust rewrite of the v0.1.0 Python CLI (the zero-dependency Python 3.10+ baseline is preserved at git tag `v0.1.0`). The only crate dependency is `regex` (pure Rust, no C compiler, no Python runtime, no libc needed); the release asset is a statically linked x86_64 Linux musl binary (2.11 MB).</sub>
+
+- **Zero runtime dependencies** — one static binary; no Python, no libc, no config files
 - **Any dialect** — MCP `{"tools": [...]}`, OpenAI `{"type": "function", "function": {...}}`, Responses-style flat tools, Anthropic `input_schema`, generic `parameters`, name→body maps, JSONL
 - **Token-aware** — estimates prompt tokens per description and per tool, flags verbose descriptions and oversized enums, and reports the estimated over-budget tokens
 - **Three report formats** — terminal text (ANSI only on a TTY), GitHub Step Summary-ready Markdown, machine-readable JSON
@@ -26,21 +30,32 @@ Tool calling fails for boring reasons: a description that says `"Runs stuff."`, 
 | Required lists | `TSL211`, `TSL212` | `required` names a property that does not exist, duplicate entries |
 | Schema structure | `TSL213`–`TSL221` | `additionalProperties` not closed, nesting deeper than 5, array without `items`, `default` of the wrong type, `"order by"` as a property name, `minimum > maximum`, invalid regex in `pattern`, unresolved `$ref`, empty schema `{}` |
 
+## Install
+
+**Prebuilt static binary (Linux x86_64, musl — no libc, no Python):** download the
+`tool-schema-lint-x86_64-unknown-linux-musl` asset from the
+[v0.2.0 release](https://github.com/partrita/tool-schema-lint/releases/tag/v0.2.0), `chmod +x` it and run it:
+
+```bash
+curl -LO https://github.com/partrita/tool-schema-lint/releases/download/v0.2.0/tool-schema-lint-x86_64-unknown-linux-musl
+chmod +x tool-schema-lint-x86_64-unknown-linux-musl
+mv tool-schema-lint-x86_64-unknown-linux-musl ~/.local/bin/tool-schema-lint
+tool-schema-lint version
+```
+
+**From source** (Rust 1.80+):
+
+```bash
+git clone https://github.com/partrita/tool-schema-lint && cd tool-schema-lint
+cargo build --release                                   # target/release/tool-schema-lint
+# or install into ~/.cargo/bin:
+cargo install --path .
+# or a static musl build:
+rustup target add x86_64-unknown-linux-musl
+cargo build --release --target x86_64-unknown-linux-musl
+```
+
 ## Quick start
-
-No install needed — run straight from git with [`uvx`](https://docs.astral.sh/uv/):
-
-```bash
-uvx --from git+https://github.com/partrita/tool-schema-lint \
-  tool-schema-lint scan path/to/tools.json
-```
-
-Or install it:
-
-```bash
-pip install git+https://github.com/partrita/tool-schema-lint
-# PyPI release is planned — until then install from git (or clone + pip install -e .)
-```
 
 Try it on the bundled example file — 8 tool definitions written the way an over-eager agent generates them:
 
@@ -57,8 +72,9 @@ tool-schema-lint scan examples/clean_tools.json --fail-on low   # exit 0 — 0 v
 ```yaml
 - name: Lint the tool schemas
   run: |
-    uvx --from git+https://github.com/partrita/tool-schema-lint \
-      tool-schema-lint scan mcp/tools \
+    curl -sSLO https://github.com/partrita/tool-schema-lint/releases/download/v0.2.0/tool-schema-lint-x86_64-unknown-linux-musl
+    chmod +x tool-schema-lint-x86_64-unknown-linux-musl
+    ./tool-schema-lint-x86_64-unknown-linux-musl scan mcp/tools \
       --fail-on high --format markdown --output schema-lint.md
 
 - name: Publish the lint report
@@ -66,7 +82,7 @@ tool-schema-lint scan examples/clean_tools.json --fail-on low   # exit 0 — 0 v
   run: cat schema-lint.md >> "$GITHUB_STEP_SUMMARY"
 ```
 
-The step fails (exit 1) as soon as a high-severity rule fires, and the Markdown report lists each tool, rule, JSON-path location, message and evidence. Keep a `ci/ci.yml` template in this repository: **copy [`ci/ci.yml`](ci/ci.yml) to `.github/workflows/ci.yml`** to enable CI (lint, tests on Python 3.10–3.13, build, and a dogfood step that checks the examples).
+The step fails (exit 1) as soon as a high-severity rule fires, and the Markdown report lists each tool, rule, JSON-path location, message and evidence. Keep a `ci/ci.yml` template in this repository: **copy [`ci/ci.yml`](ci/ci.yml) to `.github/workflows/ci.yml`** to enable CI (Rust fmt, clippy, 211 tests, release build, static musl build, CLI exit-code smoke tests and a dogfood diff of the committed example reports).
 
 ## The example file
 
@@ -87,7 +103,7 @@ The step fails (exit 1) as soon as a high-severity rule fires, and the Markdown 
 
 ```text
 $ tool-schema-lint scan examples/vulnerable_tools.json
-tool-schema-lint 0.1.0 · examples/vulnerable_tools.json
+tool-schema-lint 0.2.0 · examples/vulnerable_tools.json
 dialect: mcp+openai · 8 tool(s) · 1 file(s)
 
 Summary: 40 violation(s) — 11 high, 19 medium, 10 low · fail-on: high → FAIL
@@ -297,7 +313,7 @@ The exact files produced by the command above are committed as [`examples/report
 
 ```text
 $ tool-schema-lint scan examples/clean_tools.json --fail-on low
-tool-schema-lint 0.1.0 · examples/clean_tools.json
+tool-schema-lint 0.2.0 · examples/clean_tools.json
 dialect: mcp · 3 tool(s) · 1 file(s)
 
 Summary: no violations · fail-on: high → PASS
@@ -349,7 +365,7 @@ Excerpt — the real [`examples/report.json`](examples/report.json) has all 40 v
 ```json
 {
   "tool": "tool-schema-lint",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "target": "examples/vulnerable_tools.json",
   "fail_on": "high",
   "status": "fail",
@@ -589,18 +605,68 @@ tool-schema-lint version
 - **`$ref` (`TSL220`)** — local JSON pointers (`#/...`) are resolved against the tool's own schema root; external refs (`https://…`) are ignored because the lint runs offline.
 - **Severity ordering** — within a tool, findings are sorted high → medium → low, then by discovery order; tools keep file order. `--fail-on` sets the exit-code threshold only (`high` is the default), all findings are still reported.
 
+## Benchmarks (Python v0.1.0 → Rust v0.2.0)
+
+Warm median of 3 runs per workload, byte-identical stdout/exit codes (version string normalised); scripts and
+raw results in the migration workspace (`bench_batch9_tsl.py`, `bench_results_tool_schema_lint.json`).
+Synthetic deterministic dataset (seed 20261230): `big_tools.json` — 2,500 mixed MCP/OpenAI/Anthropic tool
+definitions, 6.37 MB; `big_tools.jsonl` — 6,000 compact tool lines, 8.19 MB; `tools_dir/` — 300 files,
+2,400 tools, 5.07 MB.
+
+| Workload | Python v0.1.0 | Rust v0.2.0 | Speed-up |
+|---|---:|---:|---:|
+| `scan big_tools.json` text (7.0 MB out) | 1.453 s | 0.313 s | **4.6×** |
+| `scan big_tools.json --format json` (12.3 MB out) | 1.577 s | 0.354 s | **4.5×** |
+| `scan big_tools.json --format markdown` (4.7 MB out) | 1.425 s | 0.335 s | **4.3×** |
+| `scan big_tools.json --fail-on low --quiet` | 1.393 s | 0.295 s | **4.7×** |
+| `scan big_tools.json --ignore TSL107 --ignore TSL210 --format json` | 1.483 s | 0.347 s | **4.3×** |
+| `scan tools_dir --format json` (300 files, 12.1 MB out) | 1.452 s | 0.329 s | **4.4×** |
+| `scan tools_dir` text (6.5 MB out) | 1.252 s | 0.264 s | **4.8×** |
+| `scan big_tools.jsonl --format json` (6,000 lines, 29.2 MB out) | 7.002 s | 0.947 s | **7.4×** |
+| `rules --format json` | 0.0384 s | 0.0007 s | **55.5×** |
+| `version` (process startup) | 0.0392 s | 0.0005 s | **80.4×** |
+
+## Parity with v0.1.0
+
+The Python-vs-Rust parity harness ran **323 cases: 318 byte-identical** (stdout, stderr, exit codes and
+generated files) and 5 documented differences:
+
+- **Deliberate:** long options must be spelled out in full (argparse's unambiguous-prefix abbreviation, e.g.
+  `--form json`, is not supported → `unrecognized arguments`).
+- **Known:** `\N{...}` regex character names are accepted without the Unicode name database (CPython rejects
+  unknown names with `undefined character name`; `TSL219` message differs only for bogus names).
+- **Known:** JSON nested beyond 512 levels returns a clean JSON error (exit 2) instead of a Python
+  `RecursionError` traceback (exit 1).
+- **Known:** lone UTF-16 surrogate escapes decode to U+FFFD.
+
+Everything else — including every rule message, evidence and fix hint, the text/Markdown/JSON reports,
+`rules` output, argparse help/usage/error wording (verbatim 80-column help), `JSONDecodeError`
+messages/positions, `UnicodeDecodeError`/`OSError` wording, ANSI color on a pseudo-TTY (and `NO_COLOR` /
+`TERM=dumb` / `--output`), `re.compile` error messages for invalid `pattern` values, CRLF/BOM/Unicode
+files, symlinked/hidden/vendored directories and `--output` file contents — matches byte-for-byte.
+
+`pattern` validation (`TSL219`) is a small in-crate CPython-compatible `re` syntax validator (`src/pyre.rs`)
+so Python-only constructs (look-around, backreferences, conditionals) are accepted like Python does and
+invalid patterns print the same `re.error` text, e.g. `missing ), unterminated subpattern at position 9`.
+
 ## Development
 
 ```bash
 git clone https://github.com/partrita/tool-schema-lint && cd tool-schema-lint
-python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
-pytest                            # 145 tests
-ruff check . && ruff format --check .
-python scripts/make_examples.py   # regenerate examples/vulnerable_tools.json + clean_tools.json
-tool-schema-lint scan examples/vulnerable_tools.json --output examples/report.txt
-tool-schema-lint scan examples/vulnerable_tools.json --format markdown --output examples/report.md
-tool-schema-lint scan examples/vulnerable_tools.json --format json --output examples/report.json
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test                                  # 211 tests
+cargo build --release --target x86_64-unknown-linux-musl
+
+# regenerate the committed example reports (dogfood)
+BIN=target/x86_64-unknown-linux-musl/release/tool-schema-lint
+$BIN scan examples/vulnerable_tools.json --quiet --output examples/report.txt
+$BIN scan examples/vulnerable_tools.json --format markdown --quiet --output examples/report.md
+$BIN scan examples/vulnerable_tools.json --format json --quiet --output examples/report.json
+$BIN scan examples/clean_tools.json --quiet --output examples/clean_report.txt
+
+# regenerate examples/vulnerable_tools.json + clean_tools.json (optional, Python 3 stdlib only)
+python3 scripts/make_examples.py
 ```
 
 GitHub Actions CI is defined in [`ci/ci.yml`](ci/ci.yml) — copy it to `.github/workflows/ci.yml` to enable the workflow (and the badge at the top of this README).
@@ -608,26 +674,34 @@ GitHub Actions CI is defined in [`ci/ci.yml`](ci/ci.yml) — copy it to `.github
 Layout:
 
 ```text
-src/tool_schema_lint/
-  cli.py       argparse CLI (scan, rules, version), thresholds, exit codes
-  config.py    LintConfig thresholds and defaults
-  loader.py    file discovery, dialect detection, JSON/JSONL parsing -> Tool objects
-  rules.py     the 31-rule catalog (id, name, severity, summary, why, fix)
-  checks.py    rule implementations, schema walker, report assembly
-  render.py    text / Markdown / JSON renderers for reports and the rule catalog
-examples/      vulnerable_tools.json, clean_tools.json + committed report.txt/.md/.json
-scripts/       make_examples.py (deterministic example generator)
-tests/         pytest suite (stdlib only, 145 tests)
+src/
+  lib.rs          crate root + VERSION
+  main.rs         binary entry point
+  cli.rs          argparse-compatible CLI (scan, rules, version), thresholds, exit codes
+  helptext.rs     verbatim --help texts and usage lines
+  config.rs       LintConfig thresholds and defaults
+  loader.rs       file discovery, dialect detection, JSON/JSONL parsing -> Tool objects
+  rules.rs        the 31-rule catalog (id, name, severity, summary, why, fix)
+  checks.rs       rule implementations, schema walker, report assembly
+  render.rs       text / Markdown / JSON renderers for reports and the rule catalog
+  json.rs         in-crate Python-compatible JSON parser/serializer (JSONDecodeError wording, float repr)
+  pytext.rs       Python str/Path/UTF-8/OSError semantics
+  pyre.rs         CPython-compatible `re` pattern syntax validator (TSL219)
+  printable_table.rs  Unicode printable ranges for Python repr(str)
+examples/         vulnerable_tools.json, clean_tools.json + committed report.txt/.md/.json
+scripts/          make_examples.py (deterministic example JSON generator)
+tests/            cargo integration suite (checks, loader, render, cli, examples; 211 tests total)
 ```
 
 ## Roadmap
 
-- [ ] Publish to PyPI (`pip install tool-schema-lint`) and a reusable GitHub Action
+- [x] Single static binary releases (v0.2.0, Rust — x86_64 Linux musl)
 - [ ] `--config tool-schema-lint.toml` for per-repository budgets and rule ignores
 - [ ] Follow `$ref` into `$defs` to lint the referenced schemas themselves
-- [ ] YAML input (OpenAPI-style tool files) via an optional extra
+- [ ] YAML input (OpenAPI-style tool files)
 - [ ] `--baseline` to ratchet: fail only on *new* violations
 - [ ] Diff-friendly `--format github` annotations (`::error file=…,line=…`)
+- [ ] Publish to crates.io (`cargo install tool-schema-lint`) and a reusable GitHub Action
 
 ## License
 
